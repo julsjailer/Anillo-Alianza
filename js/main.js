@@ -45,6 +45,8 @@ $("dockBtn").onclick=()=>{beep();navigator.vibrate&&navigator.vibrate(30);go("ho
 rb.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();startHold()}});
 rb.addEventListener("contextmenu",e=>e.preventDefault());
 $("bHome").onclick=()=>{beep();go("home")};
+/* El botón del micrófono alterna la escucha continua del asistente. */
+$("bWake").onclick=()=>{beep();setWake($("bWake").getAttribute("aria-pressed")!=="true")};
 $("bOff").onclick=()=>{beep();powerOff()};
 $("bSize").onclick=()=>{beep();S.size=(S.size+1)%3;save();paintChrome()};
 $("bLang").onclick=()=>{S.lang=S.lang==="es"?"en":"es";clearLog();setWake(false);save();paintChrome();if(!$("holo").hidden)go(cur)};

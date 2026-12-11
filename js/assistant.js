@@ -53,17 +53,72 @@ VIEWS.assistant=v=>{
   paintLog();
 };
 
-/* ===== «Por favor, Alianza»: escucha continua ===== */
-let wake=null;
+/* ===== Activación por voz desde el botón principal ===== */
+let wake=null,wakeActive=false,wakeTimer=0;
 export function setWake(on){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$("bWake");
-  if(wake){const w=wake;wake=null;w.abort()}
-  b.setAttribute("aria-pressed",false);
+  if(!b)return;
+  if(wakeTimer){clearTimeout(wakeTimer);wakeTimer=0}
+  if(wake){const current=wake;wake=null;try{current.abort()}catch(e){}}
+  wakeActive=false;
+  b.setAttribute("aria-pressed","false");
   if(!on)return;
-  if(!SR)return toast(T("Este navegador no reconoce voz","This browser has no speech recognition"));
-  const r=new SR();r.lang=T("es-ES","en-US");r.continuous=true;
-  r.onresult=e=>{if(window.speechSynthesis&&speechSynthesis.speaking)return;const t=e.results[e.results.length-1][0].transcript;if(!/alianza|alliance/i.test(t))return;chime();if(cur!=="assistant")go("assistant");command(t)};
-  r.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted"){wake=null;b.setAttribute("aria-pressed",false);toast(T("No pude usar el micrófono","Microphone unavailable"))}};
-  r.onend=()=>{if(wake===r)setTimeout(()=>{if(wake===r)try{r.start()}catch(e){}},400)};
-  wake=r;r.start();b.setAttribute("aria-pressed",true);toast(T("Escuchando: di «Alianza» o «Alliance»","Listening: say “Alianza” or “Alliance”"));
+  if(!SR){
+    toast(T("Este navegador no reconoce voz. Prueba Chrome y abre la app mediante HTTPS.","This browser has no speech recognition. Try Chrome over HTTPS."));
+    return;
+  }
+  wakeActive=true;
+  let firstStart=true;
+  const startListening=()=>{
+    if(!wakeActive)return;
+    const r=new SR();
+    wake=r;
+    r.lang=T("es-ES","en-US");
+    /* Una captura por instancia es más compatible con Android; se reinicia al terminar. */
+    r.continuous=false;
+    r.interimResults=false;
+    r.maxAlternatives=1;
+    r.onresult=e=>{
+      if(!wakeActive||wake!==r)return;
+      const result=e.results&&e.results[e.results.length-1];
+      const transcript=result&&result[0]&&result[0].transcript||"";
+      if(!/alianza|alliance/i.test(transcript))return;
+      chime();
+      if(cur!=="assistant")go("assistant");
+      command(transcript);
+    };
+    r.onerror=e=>{
+      if(wake!==r)return;
+      if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){
+        wakeActive=false;
+        wake=null;
+        b.setAttribute("aria-pressed","false");
+        const message=e.error==="audio-capture"
+          ?T("No se detectó un micrófono disponible.","No microphone was detected.")
+          :T("Permite el acceso al micrófono para Alianza en los ajustes del navegador.","Allow microphone access for Alliance in your browser settings.");
+        toast(message);
+      }else if(e.error!=="no-speech"&&e.error!=="aborted"){
+        toast(T("El reconocimiento de voz se interrumpió; intentaré reconectar.","Voice recognition was interrupted; I'll try to reconnect."));
+      }
+    };
+    r.onend=()=>{
+      if(wake!==r)return;
+      wake=null;
+      if(wakeActive)wakeTimer=setTimeout(()=>{wakeTimer=0;startListening()},650);
+    };
+    try{
+      r.start();
+      b.setAttribute("aria-pressed","true");
+      if(firstStart){
+        firstStart=false;
+        toast(T("Micrófono activo. Di «Alianza» para hablar con el asistente.","Microphone active. Say “Alliance” to talk to the assistant."));
+      }
+    }catch(error){
+      if(wake===r)wake=null;
+      wakeActive=false;
+      b.setAttribute("aria-pressed","false");
+      toast(T("No se pudo iniciar el micrófono. Comprueba el permiso y vuelve a tocar el botón.","Couldn't start the microphone. Check permission and tap the button again."));
+    }
+  };
+  startListening();
 }
