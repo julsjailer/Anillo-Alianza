@@ -1,0 +1,69 @@
+"use strict";
+import {MODELS, avatar} from "./avatar.js";
+import {VIEWS, cur, go, onLeave} from "./router.js";
+import {S, T, save} from "./state.js";
+import {$, BI, chime, h, note, row, toast} from "./ui.js";
+import {day} from "./views/sensors.js";
+/* ===== Calculadora segura (sin eval) ===== */
+function calc(src){
+  const s=src.replace(/\s+/g,"").replace(/,/g,".").replace(/[x×]/g,"*").replace(/÷/g,"/");let i=0;
+  const num=()=>{if(s[i]==="-"){i++;return -num()}if(s[i]==="("){i++;const v=add();if(s[i++]!==")")throw 0;return v}const m=/^\d+(\.\d+)?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return +m[0]};
+  const pow=()=>{const v=num();if(s[i]==="^"){i++;return v**pow()}return v};
+  const mul=()=>{let v=pow();while(s[i]==="*"||s[i]==="/"){const op=s[i++],w=pow();v=op==="*"?v*w:v/w}return v};
+  const add=()=>{let v=mul();while(s[i]==="+"||s[i]==="-"){const op=s[i++],w=mul();v=op==="+"?v+w:v-w}return v};
+  const v=add();if(i!==s.length||!isFinite(v))throw 0;return Math.round(v*1e8)/1e8;
+}
+
+/* --- Asistente: solo obedece si dices "por favor" --- */
+let log=[];
+export const clearLog=()=>{log=[]};
+export function say(text){
+  log.push([0,text]);if(cur==="assistant")paintLog();
+  if(S.snd&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(text);u.lang=T("es-ES","en-US");u.onstart=()=>$("ava")&&$("ava").classList.add("talk");u.onend=()=>$("ava")&&$("ava").classList.remove("talk");speechSynthesis.cancel();speechSynthesis.speak(u)}
+}
+function paintLog(){const l=$("log");if(!l)return;l.textContent="";log.slice(-12).forEach(([me,t])=>l.append(h("div",{className:"bub"+(me?" me":""),textContent:t})));l.lastChild&&l.lastChild.scrollIntoView({block:"nearest"})}
+const INTENTS=[[/miracul[ií]zame|miraculize/,"perfect"],[/akuma|alerta|alert/,"alert"],[/llama|call|tel[eé]fono|phone/,"call"],[/mapa|map|navega|ll[eé]vame|gps|direcci/,"nav"],[/compra|shop|carrito|lista/,"shop"],[/paso|step/,"steps"],[/video|tele|\btv\b/,"video"],[/c[aá]mara|camera|foto|photo/,"camera"],[/medit|calm|respira|breath/,"meditate"],[/m[uú]sica|music|canci|song/,"music"],[/edit/,"editor"],[/calendario|calendar|agenda|cita/,"agenda"],[/ajuste|setting|anillo|ring/,"settings"]];
+export function command(text){
+  text=text.trim();if(!text)return;log.push([1,text]);paintLog();
+  const q=text.toLowerCase();
+  const c=q.replace(/por favor|please|alianza|alliance|[,¿?¡!]/g,m=>m===","?",":" ").replace(/^[\s,]+|[\s,.]+$/g,"");
+  const math=c.replace(/cu[aá]nto es|calcula|what is|what's|calculate/g,"").replace(/\bpor\b|\btimes\b/g,"*").replace(/\bm[aá]s\b|\bplus\b/g,"+").replace(/\bmenos\b|\bminus\b/g,"-").replace(/\bentre\b|dividido|divided by/g,"/").trim();
+  if(/\d/.test(math)&&/^[\d\s.,()+\-*/^x×÷]+$/.test(math)){try{return say(T("El resultado es ","The result is ")+calc(math))}catch(e){return say(T("No pude resolver esa operación.","I couldn't solve that."))}}
+  if(/hora|time/.test(c))return say(new Date().toLocaleTimeString(T("es","en"),{hour:"2-digit",minute:"2-digit"}));
+  if(/fecha|qu[eé] d[ií]a|date|today/.test(c))return say(new Date().toLocaleDateString(T("es","en"),{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
+  if(/qui[eé]n eres|who are you/.test(c))return say(T("Soy ","I am ")+MODELS[S.ava.m]+T(", tu asistente Alianza.",", your Alliance assistant."));
+  if(/hola|hello|\bhi\b/.test(c))return say(T("Hola","Hello")+(S.name?", "+S.name:"")+".");
+  const tm=/(?:temporizador|cron[oó]metro|timer)\D*(\d+)\s*(seg|min|sec)?/.exec(c);
+  if(tm){const n=Math.min(180,+tm[1]),sec=/^(seg|sec)/.test(tm[2]||"min"),ms=n*(sec?1e3:6e4);setTimeout(()=>{chime();say(T("¡Tiempo!","Time's up!"));toast(T("¡Tiempo!","Time's up!"))},ms);return say(T("Temporizador de ","Timer set for ")+n+(sec?T(" segundos"," seconds"):T(" minutos"," minutes"))+T(". Suena solo con la app abierta.",". It rings only while the app is open."))}
+  if(/dorado|gold/.test(c)||/plateado|silver/.test(c)){S.gold=/dorado|gold/.test(c);save();document.body.classList.toggle("gold",S.gold);return say(T("Hecho.","Done."))}
+  if(/\b(inicio|home|men[uú])\b/.test(c)){say(T("Enseguida.","Right away."));return void setTimeout(()=>go("home"),600)}
+  if(/apaga|apagar|power off|shut/.test(c)){say(T("Hasta luego.","Goodbye."));return void setTimeout(powerOff,1200)}
+  const hit=INTENTS.find(x=>x[0].test(c));
+  if(hit){say(T("Enseguida.","Right away."));setTimeout(()=>{if(cur==="assistant")go(hit[1])},700);return}
+  say(T("Aún no sé responder eso. Prueba: la hora, una cuenta, «temporizador 5 minutos» o «abre la cámara».","I can't answer that yet. Try the time, a sum, “timer 5 minutes” or “open the camera”."));
+}
+VIEWS.assistant=v=>{
+  const inp=h("input",{type:"text",placeholder:T("Alianza, ¿cuánto es 8 por 7?","Alliance, what is 8 times 7?"),onkeydown:e=>{if(e.key==="Enter")send()}});
+  const send=()=>{command(inp.value);inp.value=""};
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let rec;
+  const mic=SR?BI("mic",()=>{if(rec)rec.abort();rec=new SR();rec.lang=T("es-ES","en-US");rec.onresult=e=>command(e.results[0][0].transcript);rec.onerror=()=>toast(T("No pude usar el micrófono","Microphone unavailable"));rec.start();toast(T("Escuchando…","Listening…"))}):null;
+  onLeave(()=>{rec&&rec.abort();window.speechSynthesis&&speechSynthesis.cancel()});
+  v.append(avatar(),h("div",{id:"log","aria-live":"polite"}),row(inp,mic,BI("send",send,"pri"),BI("close",()=>{log=[];paintLog()})),note(T("Comandos: hora, fecha, cuentas y abrir cualquier modo. Di «Alianza» o «Alliance» para activarme.","Commands: time, date, sums, and opening any mode. Say “Alianza” or “Alliance” to activate me.")));
+  paintLog();
+};
+
+/* ===== «Por favor, Alianza»: escucha continua ===== */
+let wake=null;
+export function setWake(on){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$("bWake");
+  if(wake){const w=wake;wake=null;w.abort()}
+  b.setAttribute("aria-pressed",false);
+  if(!on)return;
+  if(!SR)return toast(T("Este navegador no reconoce voz","This browser has no speech recognition"));
+  const r=new SR();r.lang=T("es-ES","en-US");r.continuous=true;
+  r.onresult=e=>{if(window.speechSynthesis&&speechSynthesis.speaking)return;const t=e.results[e.results.length-1][0].transcript;if(!/alianza|alliance/i.test(t))return;chime();if(cur!=="assistant")go("assistant");command(t)};
+  r.onerror=e=>{if(e.error!=="no-speech"&&e.error!=="aborted"){wake=null;b.setAttribute("aria-pressed",false);toast(T("No pude usar el micrófono","Microphone unavailable"))}};
+  r.onend=()=>{if(wake===r)setTimeout(()=>{if(wake===r)try{r.start()}catch(e){}},400)};
+  wake=r;r.start();b.setAttribute("aria-pressed",true);toast(T("Escuchando: di «Alianza» o «Alliance»","Listening: say “Alianza” or “Alliance”"));
+}

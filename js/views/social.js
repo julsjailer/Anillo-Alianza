@@ -1,0 +1,51 @@
+"use strict";
+import {VIEWS, go} from "../router.js";
+import {S, T, save} from "../state.js";
+import {$, B, BI, h, icon, note, row, toast, tone, wa} from "../ui.js";
+import {day} from "./sensors.js";
+/* --- Alerta akuma (simulación) --- */
+let akumaT=0;
+export const cancelAkuma=()=>clearTimeout(akumaT);
+function akuma(){
+  clearTimeout(akumaT);if($("alert"))return;
+  const places=["Torre Eiffel","Louvre","Trocadéro","Pont des Arts","Notre-Dame","Montmartre"],p=places[Math.random()*places.length|0];
+  const o=h("div",{id:"alert",role:"alertdialog"});
+  const close=()=>o.remove();
+  o.append(h("div",{},h("div",{className:"big",innerHTML:icon("alert")}),h("h2",{textContent:T("¡ALERTA AKUMA!","AKUMA ALERT!")}),h("p",{textContent:T("Villano akumatizado cerca de ","Akumatized villain near ")+p+T(". Busca refugio.",". Take shelter.")}),note(T("Simulación de juego","Game simulation")),
+    B(T("Avisar que estoy a salvo","Tell a friend I'm safe"),()=>{close();wa("",T("🦋 (Juego) Alerta akuma cerca de ","🦋 (Game) Akuma alert near ")+p+T(". ¡Estoy a salvo!",". I'm safe!"))},"pri"),B(T("Cerrar","Close"),close)));
+  document.body.append(o);navigator.vibrate&&navigator.vibrate([300,120,300]);[0,.35,.7].forEach(d=>{tone(740,.2,.2,d);tone(520,.2,.2,d+.17)});
+}
+VIEWS.alert=v=>{v.append(h("div",{className:"big",innerHTML:icon("alert")}),h("p",{className:"center",textContent:T("Sin villanos activos.","No active villains.")}),
+  row(B(T("Simular ahora","Simulate now"),akuma,"pri"),B(T("Alerta sorpresa","Surprise alert"),()=>{clearTimeout(akumaT);akumaT=setTimeout(akuma,10000+Math.random()*50000);toast(T("Llegará en menos de 1 minuto","Arrives within 1 minute"))})),
+  note(T("Es un juego: no detecta peligros reales. La sorpresa solo suena con la app abierta.","This is a game: it detects no real danger. The surprise only fires while the app is open.")))};
+
+/* --- Llamada --- */
+VIEWS.call=v=>{
+  const q=h("input",{type:"text",placeholder:T("Buscar contacto","Search contact")}),list=h("div",{className:"list"});
+  const paint=()=>{list.textContent="";const t=q.value.trim().toLowerCase();
+    S.contacts.forEach((c,i)=>{if(t&&!c.n.toLowerCase().includes(t))return;
+      list.append(h("div",{className:"item"},h("span",{textContent:c.n}),BI("chat",()=>wa(c.tel)),BI("phone",()=>{location.href="tel:+"+c.tel}),BI("close",()=>{if(confirm(T("¿Borrar a ","Delete ")+c.n+"?")){S.contacts.splice(i,1);save();paint()}})))});
+    if(!list.children.length)list.append(note(T("No hay contactos que coincidan.","No matching contacts.")))};
+  q.oninput=paint;
+  const n=h("input",{type:"text",placeholder:T("Nombre","Name"),maxLength:20}),t=h("input",{type:"tel",placeholder:"+58 412 1234567",maxLength:22});
+  v.append(q,list,n,t,BI("plus",()=>{const tel=t.value.trim().replace(/^00/,"").replace(/[\s()+.-]/g,"");if(!n.value.trim()||!/^[1-9]\d{7,14}$/.test(tel))return toast(T("Pon un nombre y el número con código de país","Enter a name and number with country code"));S.contacts.push({n:n.value.trim(),tel});save();n.value="";t.value="";paint()},"pri"),
+  note(T("El icono de chat abre WhatsApp (ahí está la videollamada). Los números se guardan solo en este teléfono.","The chat icon opens WhatsApp (video call is there). Numbers stay on this phone only.")));
+  paint();
+};
+
+/* --- Compra --- */
+VIEWS.shop=v=>{
+  const inp=h("input",{type:"text",placeholder:T("Artículo","Item"),maxLength:40,onkeydown:e=>{if(e.key==="Enter")add()}});
+  const add=()=>{if(!inp.value.trim())return;S.shop.push({t:inp.value.trim(),q:1,d:0});save();go("shop")};
+  v.append(row(inp,BI("plus",add,"pri")));
+  S.shop.forEach((x,i)=>{const r=h("div",{className:"item"+(x.d?" done":"")},h("button",{type:"button",innerHTML:icon(x.d?"check":"box"),"aria-label":T("Marcar","Toggle"),onclick:()=>{x.d=x.d?0:1;save();go("shop")}}),h("span",{textContent:x.q+" × "+x.t}),BI("minus",()=>{if(--x.q<1)S.shop.splice(i,1);save();go("shop")}),BI("plus",()=>{x.q++;save();go("shop")}));v.append(r)});
+  if(S.shop.length)v.append(row(B(T("Compartir cesta","Share cart"),()=>wa("",T("Mi cesta:","My cart:")+"\n"+S.shop.map(x=>(x.d?"✓ ":"• ")+x.q+" × "+x.t).join("\n"))),B(T("Quitar marcados","Clear checked"),()=>{S.shop=S.shop.filter(x=>!x.d);save();go("shop")}),B(T("Vaciar todo","Clear all"),()=>{if(confirm(T("¿Vaciar la lista?","Clear the list?"))){S.shop=[];save();go("shop")}})));
+};
+
+/* --- Calendario --- */
+VIEWS.agenda=v=>{
+  const d=h("input",{type:"date",value:day()}),t=h("input",{type:"text",placeholder:T("Evento","Event"),maxLength:60}),tm=h("input",{type:"time"});
+  v.append(d,row(t,tm,BI("plus",()=>{if(!d.value||!t.value.trim())return;S.agenda.push({d:d.value,t:t.value.trim()+(tm.value?" · "+tm.value:"")});S.agenda.sort((a,b)=>a.d.localeCompare(b.d));save();go("agenda")},"pri")));
+  S.agenda.forEach((a,i)=>v.append(h("div",{className:"item"+(a.d<day()?" done":"")},h("span",{textContent:a.d.split("-").reverse().join("/")+" · "+a.t}),B("✕",()=>{S.agenda.splice(i,1);save();go("agenda")}))));
+};
+

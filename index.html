@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sistema Alianza</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b0718">
+<meta name="description" content="Anillo Alianza: asistente holográfico y sus modos. Proyecto de fans.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0718'/%3E%3Cellipse cx='32' cy='38' rx='20' ry='14' fill='none' stroke='%23d9dcea' stroke-width='8'/%3E%3Ccircle cx='32' cy='24' r='5' fill='%2379e9ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+<header><h1 id="title"></h1><button id="bLang"></button><button id="bSnd"></button><button id="bFs" aria-label="Pantalla completa">⛶</button></header>
+<main>
+<section id="boot">
+  <button id="ringBtn" class="ring">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--metal)"/><stop offset=".5" style="stop-color:var(--metal2)"/><stop offset="1" style="stop-color:var(--metal)"/></linearGradient></defs>
+      <path class="body beam" d="M100 80 L30 8 H170 Z" fill="#79e9ff55" stroke="#79e9ff"/>
+      <g class="body"><ellipse cx="100" cy="128" rx="68" ry="44" fill="none" stroke="url(#mg)" stroke-width="28"/>
+      <circle cx="100" cy="83" r="13" fill="#0b0718" stroke="url(#mg)" stroke-width="5"/><circle cx="100" cy="83" r="6" fill="#79e9ff"/></g>
+      <circle id="prog" cx="100" cy="100" r="97" fill="none" stroke="#79e9ff" stroke-width="4" stroke-dasharray="609.5" stroke-dashoffset="609.5" transform="rotate(-90 100 100)"/>
+    </svg>
+  </button>
+  <div><b id="bootTxt" role="status"></b><p class="note" id="bootSub"></p></div>
+  <p class="motto" id="motto"></p>
+</section>
+<section id="holo" hidden>
+  <div id="top"><button id="bHome" aria-label="Inicio">⌂</button><b id="mode"></b><button id="bWake" aria-pressed="false">🎙</button><button id="bSize"></button><button id="bOff" aria-label="Apagar">⏻</button></div>
+  <div id="view"></div>
+</section>
+<div id="dock" hidden><button id="dockBtn" class="ring"></button></div>
+</main>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
