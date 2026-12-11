@@ -1,6 +1,6 @@
 "use strict";
 import {playTono} from "../tono.js";
-import {MODELS, OUTFITS, avatar} from "../avatar.js";
+import {MODELS, OUTFITS, PHOTOS, avatar} from "../avatar.js";
 import {VIEWS, go} from "../router.js";
 import {DEF, S, T, save, setState} from "../state.js";
 import {$, B, beep, chime, download, filePick, h, note, row, toast, tone} from "../ui.js";
@@ -15,7 +15,7 @@ function miraculize(){
 VIEWS.perfect=v=>{
   v.append(avatar());
   const pick=(items,sel,fn)=>row(...items.map((l,i)=>{const b=B(l,()=>{fn(i);S.ava.img="";save();go("perfect")});b.setAttribute("aria-pressed",i===sel);return b}));
-  v.append(pick(MODELS,S.ava.m,i=>S.ava.m=i),pick(OUTFITS.map(o=>T(...o)),S.ava.o,i=>S.ava.o=i),row(h("label",{},T("Color ","Colour "),h("input",{type:"color",value:S.ava.c,onchange:e=>{S.ava.c=e.target.value;S.ava.img="";save();go("perfect")}}))),
+  v.append(pick(MODELS,S.ava.m,i=>S.ava.m=i),...(PHOTOS[S.ava.m]?[]:[pick(OUTFITS.map(o=>T(...o)),S.ava.o,i=>S.ava.o=i)]),row(h("label",{},T("Color ","Colour "),h("input",{type:"color",value:S.ava.c,onchange:e=>{S.ava.c=e.target.value;S.ava.img="";save();go("perfect")}}))),
     h("b",{textContent:T("Elige un poder","Pick a power")}),
     row(...POW.map((p,i)=>{const b=h("button",{type:"button",className:"sw",title:T(p[0],p[1]),"aria-label":T(p[0],p[1]),"aria-pressed":i===power,onclick:()=>{beep();power=i;[...b.parentNode.children].forEach(x=>x.setAttribute("aria-pressed",x===b))}});b.style.setProperty("--c",p[2]);return b})),
     B(T("¡Alianza, Miraculízame!","Alliance, Miraculize me!"),()=>power<0?toast(T("Elige un poder primero","Pick a power first")):miraculize(),"pri"),

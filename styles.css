@@ -1,6 +1,9 @@
 /* Sistema Alianza · estilos y variables de tema (:root) */
 :root{color-scheme:dark;--bg:#0b0718;--panel:#171032;--a:#79e9ff;--m:#c66bff;--txt:#eef2ff;--red:#ff4d6d;--metal:#d9dcea;--metal2:#7c8099}
 *{box-sizing:border-box;margin:0}
+/* tocar o mantener pulsado no debe seleccionar el texto de la interfaz */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,#log{-webkit-user-select:text;user-select:text}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{background:radial-gradient(ellipse at 50% 30%,#2a1652,var(--bg) 70%);color:var(--txt);font:16px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;display:flex;justify-content:center;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -121,4 +124,6 @@ input[type=number],input[type=time]{background:#0b0718;border:1px solid #79e9ff8
 button:has(>.ic){display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .big .ic{width:76px;height:76px;margin:auto}
 .list{display:flex;flex-direction:column;gap:8px}
+#ava.talk img{animation:speak .45s ease-in-out infinite alternate}
+@keyframes speak{to{transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
