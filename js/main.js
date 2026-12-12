@@ -1,4 +1,5 @@
 "use strict";
+import {VERSION, AUTOR} from "./version.js";
 import {playTono, stopTono} from "./tono.js";
 import "./views/home.js";
 import "./views/social.js";
@@ -55,3 +56,6 @@ $("bFs").onclick=()=>{const d=document;try{const p=d.fullscreenElement?d.exitFul
 addEventListener("pagehide",save);
 if("serviceWorker"in navigator&&window.isSecureContext&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 document.body.classList.toggle("gold",S.gold);paintChrome();mountRing(rb);
+
+/* marca discreta: versión (para detectar caché vieja) y autor */
+$("ver").textContent=VERSION+" · "+AUTOR;

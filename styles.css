@@ -135,3 +135,5 @@ button:has(>.ic){display:inline-flex;align-items:center;justify-content:center;g
 #ava.talk img{animation:speak .45s ease-in-out infinite alternate}
 @keyframes speak{to{transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+/* marca de versión y autor: esquina, muy tenue, sin tocar nada */
+#ver{position:fixed;left:8px;bottom:calc(4px + env(safe-area-inset-bottom));z-index:1;font:600 9px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;opacity:.28;pointer-events:none;user-select:none}
