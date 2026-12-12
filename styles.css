@@ -25,6 +25,14 @@ button[disabled]{opacity:.4;cursor:not-allowed}
 input[type=text],input[type=tel],input[type=date],select{width:100%;min-width:0;background:#0b0718;border:1px solid #79e9ff80;border-radius:10px;padding:10px 12px}
 #app{width:min(100%,560px);height:100%;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
 #app.s1{width:min(100%,760px)}#app.s2{width:100%}
+/* tamaños del holograma: 0 normal · 1 ampliado (sin cabecera) · 2 inmersivo (borde a borde) */
+#app.s1:has(#holo:not([hidden])) header{display:none}
+#app.s1 #dock{height:84px}#app.s1 #dock::before{height:34px}#app.s1 #dockBtn{height:64px;width:90px;margin-top:16px}
+#app.s2:has(#holo:not([hidden])){padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app.s2:has(#holo:not([hidden])) header,#app.s2 #dock{display:none}
+#app.s2 #holo{border-radius:0;border-left:0;border-right:0}
+#bWake[aria-pressed=true]{animation:listen 1.2s ease-in-out infinite}
+@keyframes listen{50%{box-shadow:0 0 0 4px #c66bff88}}
 header{display:flex;gap:8px;align-items:center;padding:10px 0}
 header h1{flex:1;font-size:15px;letter-spacing:.24em;text-transform:uppercase;color:var(--a)}
 header button{min-width:44px;padding:6px 10px}

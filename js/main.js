@@ -12,7 +12,7 @@ import {cur, go} from "./router.js";
 import {S, T, save} from "./state.js";
 import {$, beep, icon, toast} from "./ui.js";
 import {cancelAkuma} from "./views/social.js";
-const SIZES=["📱","💻","📺"];
+const SIZE_NAMES=[["normal","normal"],["ampliada (sin cabecera)","enlarged (no header)"],["inmersiva (pantalla entera)","immersive (full screen)"]];
 function paintChrome(){
   document.documentElement.lang=S.lang;$("title").textContent=T("Sistema Alianza","Alliance System");
   $("bLang").textContent=S.lang==="es"?"EN":"ES";$("bSnd").innerHTML=icon(S.snd?"sound":"mute");$("bSnd").setAttribute("aria-label",T("Sonido","Sound"));
@@ -21,7 +21,7 @@ function paintChrome(){
   $("bHome").innerHTML=icon("home");$("bWake").innerHTML=icon("mic");$("bOff").innerHTML=icon("power");$("bFs").innerHTML=icon("expand");$("bSize").innerHTML=icon(["phone","monitor","tv"][S.size]);$("bWake").setAttribute("aria-label",T("Escucha continua","Always listening"));$("dockBtn").setAttribute("aria-label",T("Botón del anillo: inicio","Ring button: home"));
   $("motto").textContent=T("Alianza informa · guía · protege","Alliance informs · guides · protects");
   $("ringBtn").setAttribute("aria-label",$("bootTxt").textContent);
-  $("bSize").setAttribute("aria-label",T("Tamaño de pantalla","Screen size"));
+  $("bSize").setAttribute("aria-label",T("Tamaño de pantalla: ","Screen size: ")+SIZE_NAMES[S.size][S.lang==="es"?0:1]);
   $("app").className="s"+S.size;
 }
 let hold=0,t0=0;
@@ -48,7 +48,7 @@ $("bHome").onclick=()=>{beep();go("home")};
 /* El botón del micrófono alterna la escucha continua del asistente. */
 $("bWake").onclick=()=>{beep();setWake($("bWake").getAttribute("aria-pressed")!=="true")};
 $("bOff").onclick=()=>{beep();powerOff()};
-$("bSize").onclick=()=>{beep();S.size=(S.size+1)%3;save();paintChrome()};
+$("bSize").onclick=()=>{beep();S.size=(S.size+1)%3;save();paintChrome();toast(T("Pantalla: ","Screen: ")+SIZE_NAMES[S.size][S.lang==="es"?0:1])};
 $("bLang").onclick=()=>{S.lang=S.lang==="es"?"en":"es";clearLog();setWake(false);save();paintChrome();if(!$("holo").hidden)go(cur)};
 $("bSnd").onclick=()=>{S.snd=!S.snd;if(!S.snd)stopTono();save();paintChrome();beep();if(!S.snd&&window.speechSynthesis)speechSynthesis.cancel()};
 $("bFs").onclick=()=>{const d=document;try{const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();p&&p.catch(()=>toast("⛶ ✕"))}catch(e){toast("⛶ ✕")}};
