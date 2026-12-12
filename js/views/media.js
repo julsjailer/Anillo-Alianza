@@ -1,7 +1,7 @@
 "use strict";
 import {VIEWS, cur, go, onLeave} from "../router.js";
 import {S, T} from "../state.js";
-import {B, BI, BIC, audio, chime, download, filePick, h, icon, note, row, toast, tone} from "../ui.js";
+import {B, BI, BIC, audio, chime, download, filePick, h, icon, more, note, row, toast, tone} from "../ui.js";
 /* --- Video / TV --- */
 function player(v,accept,tag,label){
   const m=h(tag,{controls:true,playsInline:true});m.style.width="100%";let url;
@@ -44,8 +44,9 @@ VIEWS.camera=v=>{
   const auto=B(T("Auto","Auto"),async()=>{const tr=st&&st.getVideoTracks()[0];if(!tr)return;const c=caps(),adv={};["focusMode","exposureMode","whiteBalanceMode"].forEach(k=>{if(c[k]&&c[k].includes("continuous"))adv[k]="continuous"});if(!Object.keys(adv).length)return toast(T("Ajustes automáticos no disponibles","Automatic controls unavailable"));try{await tr.applyConstraints({advanced:[adv]});toast(T("Ajustes automáticos activados","Automatic controls on"))}catch(e){toast(T("No se pudieron aplicar los ajustes","Could not apply controls"))}});
   mb.setAttribute("aria-pressed",mirror);gb.setAttribute("aria-pressed",grid);
   v.append(wrap,row(BIC("camera",T("Foto","Photo"),shoot,"pri"),rb,BI("switch",()=>{face=face==="user"?"environment":"user";start()}),BIC("sliders",T("Editar foto","Edit photo"),()=>go("editor"))),
-  row(gb,tb,mb,B(T("Guardar foto","Save photo"),()=>{lastShot?download(lastShot,"alianza.jpg"):toast(T("Toma una foto primero","Take a photo first"))})),
-  row(torch,focus,auto),
+  more(T("Más herramientas de cámara","More camera tools"),
+    row(gb,tb,mb,B(T("Guardar foto","Save photo"),()=>{lastShot?download(lastShot,"alianza.jpg"):toast(T("Toma una foto primero","Take a photo first"))})),
+    row(torch,focus,auto)),
   note(T("La cámara frontal inicia reflejada. El video se graba sin audio.","The front camera starts mirrored. Video is recorded without audio.")));
   paint();start();
 };

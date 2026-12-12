@@ -23,10 +23,12 @@ export function say(text){
 }
 function paintLog(){const l=$("log");if(!l)return;l.textContent="";log.slice(-12).forEach(([me,t])=>l.append(h("div",{className:"bub"+(me?" me":""),textContent:t})));l.lastChild&&l.lastChild.scrollIntoView({block:"nearest"})}
 const INTENTS=[[/miracul[ií]zame|miraculize/,"perfect"],[/akuma|alerta|alert/,"alert"],[/llama|call|tel[eé]fono|phone/,"call"],[/mapa|map|navega|ll[eé]vame|gps|direcci/,"nav"],[/compra|shop|carrito|lista/,"shop"],[/paso|step/,"steps"],[/video|tele|\btv\b/,"video"],[/c[aá]mara|camera|foto|photo/,"camera"],[/medit|calm|respira|breath/,"meditate"],[/m[uú]sica|music|canci|song/,"music"],[/edit/,"editor"],[/calendario|calendar|agenda|cita/,"agenda"],[/ajuste|setting|anillo|ring/,"settings"]];
+/* palabra de activación: tolera cómo la oye el reconocedor ("Alliance" suele salir como aliens, alians, aliance…) */
+export const WAKE=/\b(alianza|alianzas|aliansa|alliance|aliance|alience|allians?|alians?|aliens?|alianc[ea]s?|allianz|aliança)\b/gi;
 export function command(text){
   text=text.trim();if(!text)return;log.push([1,text]);paintLog();
   const q=text.toLowerCase();
-  const c=q.replace(/por favor|please|alianza|alliance|[,¿?¡!]/g,m=>m===","?",":" ").replace(/^[\s,]+|[\s,.]+$/g,"");
+  const c=q.replace(WAKE," ").replace(/por favor|please|[,¿?¡!]/g," ").replace(/^[\s,]+|[\s,.]+$/g,"");
   const math=c.replace(/cu[aá]nto es|calcula|what is|what's|calculate/g,"").replace(/\bpor\b|\btimes\b/g,"*").replace(/\bm[aá]s\b|\bplus\b/g,"+").replace(/\bmenos\b|\bminus\b/g,"-").replace(/\bentre\b|dividido|divided by/g,"/").trim();
   if(/\d/.test(math)&&/^[\d\s.,()+\-*/^x×÷]+$/.test(math)){try{return say(T("El resultado es ","The result is ")+calc(math))}catch(e){return say(T("No pude resolver esa operación.","I couldn't solve that."))}}
   if(/hora|time/.test(c))return say(new Date().toLocaleTimeString(T("es","en"),{hour:"2-digit",minute:"2-digit"}));
@@ -105,13 +107,14 @@ export function setWake(on){
     r.lang=T("es-ES","en-US");
     r.continuous=true;
     r.interimResults=false;
-    r.maxAlternatives=1;
+    r.maxAlternatives=4;
 
     r.onresult=e=>{
       if(!wakeActive||wake!==r)return;
       const result=e.results&&e.results[e.results.length-1];
-      const transcript=result&&result[0]&&result[0].transcript||"";
-      if(!/alianza|alliance/i.test(transcript))return;
+      let transcript="";
+      for(let i=0;result&&i<result.length;i++){const t=result[i].transcript||"";WAKE.lastIndex=0;if(WAKE.test(t)){transcript=t;break}}
+      if(!transcript)return;
       chime();
       if(cur!=="assistant")go("assistant");
       command(transcript);

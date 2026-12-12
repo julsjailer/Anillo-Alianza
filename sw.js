@@ -1,5 +1,5 @@
 /* Sin conexión: guarda la app al instalarse; primero red y, si falla, la copia guardada. */
-const C="alianza-v7";
+const C="alianza-v8";
 const FILES=["./","index.html","styles.css","manifest.webmanifest","icon-192.png","icon-512.png","audio/tono-desbloqueo.mp3","assets/asistentes/adrien.webp","assets/asistentes/lila.webp","assets/asistentes/kagami.webp",
  "js/main.js","js/version.js","js/state.js","js/ui.js","js/tono.js","js/avatar.js","js/router.js","js/assistant.js","js/ring3d.js",
  "js/views/home.js","js/views/social.js","js/views/sensors.js","js/views/media.js","js/views/perfect.js"];

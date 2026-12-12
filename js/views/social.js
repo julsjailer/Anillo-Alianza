@@ -1,7 +1,7 @@
 "use strict";
 import {VIEWS, go} from "../router.js";
 import {S, T, save} from "../state.js";
-import {$, B, BI, h, icon, note, row, toast, tone, wa} from "../ui.js";
+import {$, B, BI, h, icon, more, note, row, toast, tone, wa} from "../ui.js";
 import {day} from "./sensors.js";
 /* --- Alerta akuma (simulación) --- */
 let akumaT=0;
@@ -39,7 +39,7 @@ VIEWS.shop=v=>{
   const add=()=>{if(!inp.value.trim())return;S.shop.push({t:inp.value.trim(),q:1,d:0});save();go("shop")};
   v.append(row(inp,BI("plus",add,"pri")));
   S.shop.forEach((x,i)=>{const r=h("div",{className:"item"+(x.d?" done":"")},h("button",{type:"button",innerHTML:icon(x.d?"check":"box"),"aria-label":T("Marcar","Toggle"),onclick:()=>{x.d=x.d?0:1;save();go("shop")}}),h("span",{textContent:x.q+" × "+x.t}),BI("minus",()=>{if(--x.q<1)S.shop.splice(i,1);save();go("shop")}),BI("plus",()=>{x.q++;save();go("shop")}));v.append(r)});
-  if(S.shop.length)v.append(row(B(T("Compartir cesta","Share cart"),()=>wa("",T("Mi cesta:","My cart:")+"\n"+S.shop.map(x=>(x.d?"✓ ":"• ")+x.q+" × "+x.t).join("\n"))),B(T("Quitar marcados","Clear checked"),()=>{S.shop=S.shop.filter(x=>!x.d);save();go("shop")}),B(T("Vaciar todo","Clear all"),()=>{if(confirm(T("¿Vaciar la lista?","Clear the list?"))){S.shop=[];save();go("shop")}})));
+  if(S.shop.length)v.append(row(B(T("Compartir cesta","Share cart"),()=>wa("",T("Mi cesta:","My cart:")+"\n"+S.shop.map(x=>(x.d?"✓ ":"• ")+x.q+" × "+x.t).join("\n")))),more(T("Más acciones","More actions"),row(B(T("Quitar marcados","Clear checked"),()=>{S.shop=S.shop.filter(x=>!x.d);save();go("shop")}),B(T("Vaciar todo","Clear all"),()=>{if(confirm(T("¿Vaciar la lista?","Clear the list?"))){S.shop=[];save();go("shop")}}))));
 };
 
 /* --- Calendario --- */

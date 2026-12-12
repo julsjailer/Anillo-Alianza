@@ -11,6 +11,10 @@ export const iconName=n=>NAMES[n]?T(...NAMES[n]):n;
 export const BI=(name,fn,cls)=>h("button",{type:"button",className:cls||"","aria-label":iconName(name),title:iconName(name),innerHTML:icon(name),onclick:()=>{beep();fn()}});
 export const BIC=(name,label,fn,cls)=>h("button",{type:"button",className:cls||"",innerHTML:icon(name)+"<span>"+label+"</span>",onclick:()=>{beep();fn()}});
 export const row=(...k)=>h("div",{className:"row"},...k);
+/* fila deslizable de lado (estilo carrusel) para muchas opciones */
+export const rail=(...k)=>h("div",{className:"row rail"},...k);
+/* sección plegable "Más opciones" para no llenar la pantalla de botones */
+export const more=(label,...k)=>h("details",{className:"more"},h("summary",{textContent:label}),h("div",{className:"morebody"},...k));
 export const note=t=>h("p",{className:"note",textContent:t});
 export const filePick=(label,accept,fn)=>h("label",{className:"btn"},label,h("input",{type:"file",accept,onchange:e=>{const f=e.target.files[0];if(f)fn(f)}}));
 let toastT;
