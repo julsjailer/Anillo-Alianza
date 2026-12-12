@@ -1,4 +1,5 @@
 "use strict";
+import {mountPlayer} from "./music.js";
 import {VIEWS, cur, go, onLeave} from "../router.js";
 import {S, T} from "../state.js";
 import {B, BI, BIC, audio, chime, download, filePick, h, icon, more, note, row, toast, tone} from "../ui.js";
@@ -68,7 +69,7 @@ VIEWS.editor=v=>{
 
 /* --- Música --- */
 VIEWS.music=v=>{
-  player(v,"audio/*","audio",T("Abrir una canción","Open a song"));
+  mountPlayer(v);
   const q=h("input",{type:"text",placeholder:T("Pega enlace de audio o YouTube","Paste audio or YouTube link"),maxLength:300}),box=h("div");
   const ytId=u=>{const m=/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/.exec(u||"");return m&&m[1]};
   const show=()=>{box.textContent="";const u=q.value.trim();if(!u)return;const id=ytId(u);
@@ -77,6 +78,6 @@ VIEWS.music=v=>{
   let t=0,n=0;const seq=[262,330,392,494,440,392,330,294,349,440,523,440,392,330,294,247];
   const b=BIC("sparkle",T("Melodía holográfica","Holo melody"),()=>{if(t){clearInterval(t);t=0;b.setAttribute("aria-pressed",false);return}if(!S.snd)return toast(T("Activa el sonido arriba","Turn sound on above"));b.setAttribute("aria-pressed",true);t=setInterval(()=>{tone(seq[n%16],.9,.1);if(n%4===0)tone(seq[n%16]/2,1.6,.08);n++},380)});
   onLeave(()=>clearInterval(t));
-  v.append(row(q,B(T("Reproducir","Play"),show)),box,b);
+  v.append(more(T("YouTube, enlaces y melodía holográfica","YouTube, links and holo melody"),row(q,B(T("Reproducir","Play"),show)),box,b));
 };
 

@@ -1,5 +1,6 @@
 "use strict";
 import {VERSION, AUTOR} from "./version.js";
+import {stopMusic} from "./views/music.js";
 import {playTono, stopTono} from "./tono.js";
 import "./views/home.js";
 import "./views/social.js";
@@ -36,7 +37,7 @@ let px=0,py=0,down=false;
 let lockUntil=0;
 addEventListener("click",e=>{if(performance.now()<lockUntil){e.stopPropagation();e.preventDefault()}},true);
 function powerOn(){lockUntil=performance.now()+600;playTono();navigator.vibrate&&navigator.vibrate(60);$("boot").hidden=true;$("holo").hidden=false;$("dock").hidden=false;mountRing($("dockBtn"));go("home")}
-function powerOff(){stopTono();setWake(false);go("home");cancelAkuma();$("holo").hidden=true;$("dock").hidden=true;$("boot").hidden=false;$("holo").classList.remove("mir");mountRing(rb)}
+function powerOff(){stopTono();stopMusic();setWake(false);go("home");cancelAkuma();$("holo").hidden=true;$("dock").hidden=true;$("boot").hidden=false;$("holo").classList.remove("mir");mountRing(rb)}
 /* arrastrar gira el anillo; mantener quieto lo enciende */
 rb.addEventListener("pointerdown",e=>{try{rb.setPointerCapture(e.pointerId)}catch(_){}down=true;px=e.clientX;py=e.clientY;if(R3D)R3D.drag=true;startHold()});
 rb.addEventListener("pointermove",e=>{if(!down||!R3D)return;const dx=e.clientX-px,dy=e.clientY-py;if(!hold||Math.hypot(dx,dy)>12){endHold();R3D.yaw+=dx*.012;R3D.pitch=Math.max(-1.2,Math.min(1.8,R3D.pitch+dy*.012));px=e.clientX;py=e.clientY}});

@@ -148,3 +148,15 @@ button:has(>.ic){display:inline-flex;align-items:center;justify-content:center;g
 .more[open]>summary::after{transform:rotate(180deg)}
 .more[open]>summary{color:var(--a)}
 .morebody{display:flex;flex-direction:column;gap:8px;padding:0 10px 10px}
+/* reproductor de música */
+.mcard{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #33506a88;background:#0c131dcc}
+.viz{width:100%;height:56px}
+.mtitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mseek{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.mvol{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
+.row.center{justify-content:center}
+.rtag{font-size:9px;margin-left:2px}
+.plist{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow-y:auto}
+.plist .item{display:grid;grid-template-columns:1fr auto;gap:6px}
+.plist .tr{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:0}
+.plist .now .tr{border-color:var(--a)}
