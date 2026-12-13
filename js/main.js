@@ -12,6 +12,7 @@ import {clearLog, setWake} from "./assistant.js";
 import {R3D, mountRing} from "./ring3d.js";
 import {cur, go} from "./router.js";
 import {S, T, save} from "./state.js";
+import {applyTheme} from "./theme.js";
 import {$, beep, icon, toast} from "./ui.js";
 import {cancelAkuma} from "./views/social.js";
 const SIZE_NAMES=[["normal","normal"],["ampliada (sin cabecera)","enlarged (no header)"],["inmersiva (pantalla entera)","immersive (full screen)"]];
@@ -56,7 +57,7 @@ $("bSnd").onclick=()=>{S.snd=!S.snd;if(!S.snd)stopTono();save();paintChrome();be
 $("bFs").onclick=()=>{const d=document;try{const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();p&&p.catch(()=>toast("⛶ ✕"))}catch(e){toast("⛶ ✕")}};
 addEventListener("pagehide",save);
 if("serviceWorker"in navigator&&window.isSecureContext&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-document.body.classList.toggle("gold",S.gold);paintChrome();mountRing(rb);
+document.body.classList.toggle("gold",S.gold);applyTheme(S.theme);paintChrome();mountRing(rb);
 
 /* marca discreta: versión (para detectar caché vieja) y autor */
 $("ver").textContent=VERSION+" · "+AUTOR;

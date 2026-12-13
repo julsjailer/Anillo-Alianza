@@ -28,6 +28,16 @@ VIEWS.call=v=>{
     if(!list.children.length)list.append(note(T("No hay contactos que coincidan.","No matching contacts.")))};
   q.oninput=paint;
   const n=h("input",{type:"text",placeholder:T("Nombre","Name"),maxLength:20}),t=h("input",{type:"tel",placeholder:"+58 412 1234567",maxLength:22});
+  const CP="contacts" in navigator&&"ContactsManager" in window;
+  const norm=raw=>{raw=String(raw||"").trim();let d=raw.replace(/\D/g,"");if(!d)return"";if(raw.startsWith("+"))return d;if(d.startsWith("00"))return d.slice(2);
+    if(d.startsWith(S.cc)&&d.length>=S.cc.length+9)return d;return S.cc+d.replace(/^0+/,"")};
+  const importar=async()=>{try{const sel=await navigator.contacts.select(["name","tel"],{multiple:true});let n=0,bad=0;
+    sel.forEach(c=>{const nm=String((c.name&&c.name[0])||"").trim().slice(0,20);const tel=norm(c.tel&&c.tel[0]);
+      if(!nm||!/^[1-9]\d{7,14}$/.test(tel)){bad++;return}if(S.contacts.length>=300||S.contacts.some(x=>x.tel===tel))return;S.contacts.push({n:nm,tel});n++});
+    save();paint();toast(T("Contactos añadidos: ","Contacts added: ")+n+(bad?T(" · sin número válido: "," · invalid number: ")+bad:""))}catch(e){if(e&&e.name!=="AbortError")toast(T("No pude abrir tus contactos","Couldn't open your contacts"))}};
+  const cc=h("input",{type:"tel",maxLength:3,value:S.cc,"aria-label":T("Código de país","Country code"),oninput:e=>{const v=e.target.value.replace(/\D/g,"");if(v){S.cc=v;save()}}});
+  const imp=CP?B(T("Importar de mis contactos","Import from my contacts"),importar,"pri"):note(T("Tu navegador no permite elegir contactos. Usa Chrome en Android.","Your browser can't pick contacts. Use Chrome on Android."));
+  v.append(imp,more(T("Código de país para números locales","Country code for local numbers"),h("label",{},T("Se añade a números sin «+» (ej. 58 = Venezuela)","Added to numbers without “+” (e.g. 58 = Venezuela)"),cc)));
   v.append(q,list,n,t,BI("plus",()=>{const tel=t.value.trim().replace(/^00/,"").replace(/[\s()+.-]/g,"");if(!n.value.trim()||!/^[1-9]\d{7,14}$/.test(tel))return toast(T("Pon un nombre y el número con código de país","Enter a name and number with country code"));S.contacts.push({n:n.value.trim(),tel});save();n.value="";t.value="";paint()},"pri"),
   note(T("El icono de chat abre WhatsApp (ahí está la videollamada). Los números se guardan solo en este teléfono.","The chat icon opens WhatsApp (video call is there). Numbers stay on this phone only.")));
   paint();

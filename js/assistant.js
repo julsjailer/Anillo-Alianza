@@ -40,6 +40,9 @@ export function command(text){
   if(/dorado|gold/.test(c)||/plateado|silver/.test(c)){S.gold=/dorado|gold/.test(c);save();document.body.classList.toggle("gold",S.gold);return say(T("Hecho.","Done."))}
   if(/\b(inicio|home|men[uú])\b/.test(c)){say(T("Enseguida.","Right away."));return void setTimeout(()=>go("home"),600)}
   if(/apaga|apagar|power off|shut/.test(c)){say(T("Hasta luego.","Goodbye."));return void setTimeout(powerOff,1200)}
+  const lm=/^(?:llama|llamar|call)\s+(?:a\s+|to\s+)?(.+)$/.exec(c);
+  if(lm){const nm=lm[1].trim(),k=S.contacts.find(x=>x.n.toLowerCase()===nm)||S.contacts.find(x=>x.n.toLowerCase().includes(nm));
+    if(k){say(T("Llamando a ","Calling ")+k.n+".");return void setTimeout(()=>{location.href="tel:+"+k.tel},900)}}
   const hit=INTENTS.find(x=>x[0].test(c));
   if(hit){say(T("Enseguida.","Right away."));setTimeout(()=>{if(cur==="assistant")go(hit[1])},700);return}
   say(T("Aún no sé responder eso. Prueba: la hora, una cuenta, «temporizador 5 minutos» o «abre la cámara».","I can't answer that yet. Try the time, a sum, “timer 5 minutes” or “open the camera”."));

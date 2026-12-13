@@ -68,7 +68,7 @@ function viz(canvas){
     if(!canvas.isConnected){clearInterval(t);return}
     const w=canvas.width,hh=canvas.height;g.clearRect(0,0,w,hh);
     if(a.paused)return;
-    an.getByteFrequencyData(d);const n=24,bw=w/n;g.fillStyle="#79e9ff";
+    an.getByteFrequencyData(d);const n=24,bw=w/n;g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--a").trim()||"#79e9ff";
     for(let i=0;i<n;i++){const v=d[i]/255*hh;g.globalAlpha=.35+d[i]/400;g.fillRect(i*bw+2,hh-v,bw-4,Math.max(2,v))}
   },60);
   onLeave(()=>clearInterval(t));
