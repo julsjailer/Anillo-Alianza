@@ -20,7 +20,15 @@ export const filePick=(label,accept,fn)=>h("label",{className:"btn"},label,h("in
 let toastT;
 export function toast(m){let t=$("toast");if(!t){t=h("div",{id:"toast",role:"status"});document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)}
 export const open=u=>window.open(u,"_blank","noopener");
-export const wa=(tel,text)=>open("https://wa.me/"+(tel||"")+(text?"?text="+encodeURIComponent(text):""));
+export const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const waWeb=(tel,text)=>"https://wa.me/"+(tel||"")+(text?"?text="+encodeURIComponent(text):"");
+/* en el móvil se abre la app directamente (whatsapp://), sin pasar por la página web de wa.me */
+export const waLink=(tel,text)=>isMobile?"whatsapp://send?"+(tel?"phone="+tel:"")+(text?(tel?"&":"")+"text="+encodeURIComponent(text):""):waWeb(tel,text);
+export const wa=(tel,text)=>{
+  if(!isMobile)return open(waWeb(tel,text));
+  location.href=waLink(tel,text);
+  setTimeout(()=>{if(!document.hidden)toast(T("No se abrió WhatsApp. ¿Está instalado?","WhatsApp didn't open. Is it installed?"))},2200);
+};
 
 let wl=null,wlUsers=0;
 export async function keepAwake(on){try{wlUsers=Math.max(0,wlUsers+(on?1:-1));if(wlUsers&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>wl=null)}else if(!wlUsers&&wl){wl.release();wl=null}}catch(e){}}

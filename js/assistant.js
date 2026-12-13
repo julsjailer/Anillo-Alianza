@@ -2,7 +2,7 @@
 import {MODELS, avatar} from "./avatar.js";
 import {VIEWS, cur, go, onLeave} from "./router.js";
 import {S, T, save} from "./state.js";
-import {$, BI, chime, h, note, row, toast} from "./ui.js";
+import {$, BI, chime, h, note, row, toast, waLink} from "./ui.js";
 import {day} from "./views/sensors.js";
 /* ===== Calculadora segura (sin eval) ===== */
 function calc(src){
@@ -28,8 +28,11 @@ export const WAKE=/\b(alianza|alianzas|aliansa|alliance|aliance|alience|allians?
 /* ===== contactos por voz: mensajes de WhatsApp y llamadas ===== */
 let pendingCall=null;
 const flat=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const goTo=url=>setTimeout(()=>{location.href=url},1100);
-const waUrl=(tel,msg)=>"https://wa.me/"+tel+(msg?"?text="+encodeURIComponent(msg):"");
+/* Chrome solo abre apps externas tras un toque: se intenta solo y, además, queda un botón grande para tocar */
+let action=null;
+function showAction(){const b=$("act");if(!b)return;b.hidden=!action;if(action)b.textContent=action.label}
+function goTo(url,label){action={label,url};showAction();setTimeout(()=>{location.href=url},1100)}
+const waUrl=(tel,msg)=>waLink(tel,msg);
 function findContact(rest){
   const R=flat(rest);let best=null;
   S.contacts.forEach(k=>{const full=flat(k.n),first=full.split(/\s+/)[0];
@@ -39,15 +42,15 @@ function findContact(rest){
 const SEND=/^\s*(?:por favor\s+)?(?:escr[ií]be(?:le)?|m[aá]nda(?:le)?|env[ií]a(?:le)?|d[ií]le|send|text|message|whatsapp)\s+(?:(?:un\s+)?(?:mensaje|whatsapp|message)\s+)?(?:a\s+|to\s+)?(.+)$/i;
 const CALL=/^\s*(?:por favor\s+)?(?:llama|llamar|ll[aá]male|call)\s+(?:a\s+|to\s+)?(.+)$/i;
 const WAY_WA=/whats/,WAY_N=/\b(normal|com[uú]n|tel[eé]fono|regular|phone|celular)\b/;
-function callWA(k){say(T("Abriendo WhatsApp con ","Opening WhatsApp with ")+k.n+T(". Toca el teléfono del chat para llamar.",". Tap the phone icon in the chat to call."));goTo(waUrl(k.tel))}
-function callN(k){say(T("Llamando a ","Calling ")+k.n+".");goTo("tel:+"+k.tel)}
+function callWA(k){say(T("Abriendo WhatsApp con ","Opening WhatsApp with ")+k.n+T(". Toca el teléfono del chat para llamar.",". Tap the phone icon in the chat to call."));goTo(waUrl(k.tel),T("Abrir WhatsApp con ","Open WhatsApp with ")+k.n)}
+function callN(k){say(T("Llamando a ","Calling ")+k.n+".");goTo("tel:+"+k.tel,T("Llamar a ","Call ")+k.n)}
 function contactCommand(text,c){
   const raw=text.replace(WAKE," ").replace(/\s+/g," ").trim();
   if(pendingCall){const k=pendingCall;pendingCall=null;if(WAY_WA.test(c)){callWA(k);return true}if(WAY_N.test(c)){callN(k);return true}}
   let m=SEND.exec(raw);
   if(m){const f=findContact(m[1]);
     if(f){const msg=f.rest.replace(/^[\s:,.\-]+/,"").replace(/^(?:que|diciendo|saying|that)\s+/i,"").trim();
-      say(T("Abriendo el chat con ","Opening the chat with ")+f.k.n+T(msg?". Solo falta enviar.":". Escribe tu mensaje.",msg?". Just hit send.":". Type your message."));goTo(waUrl(f.k.tel,msg));return true}
+      say(T("Abriendo el chat con ","Opening the chat with ")+f.k.n+T(msg?". Solo falta enviar.":". Escribe tu mensaje.",msg?". Just hit send.":". Type your message."));goTo(waUrl(f.k.tel,msg),T("Abrir chat con ","Open chat with ")+f.k.n);return true}
     say(T("No encontré ese contacto. Añádelo en Llamada.","I couldn't find that contact. Add it in Call."));return true}
   m=CALL.exec(raw);
   if(m){let nm=m[1],way=WAY_WA.test(flat(nm))?"wa":WAY_N.test(flat(nm))?"n":"";
@@ -83,7 +86,7 @@ VIEWS.assistant=v=>{
   let rec;
   const mic=SR?BI("mic",()=>{if(rec)rec.abort();rec=new SR();rec.lang=T("es-ES","en-US");rec.onresult=e=>command(e.results[0][0].transcript);rec.onerror=()=>toast(T("No pude usar el micrófono","Microphone unavailable"));rec.start();toast(T("Escuchando…","Listening…"))}):null;
   onLeave(()=>{rec&&rec.abort();window.speechSynthesis&&speechSynthesis.cancel()});
-  v.append(avatar(),h("div",{id:"log","aria-live":"polite"}),row(inp,mic,BI("send",send,"pri"),BI("close",()=>{log=[];paintLog()})),h("p",{id:"heard",className:"note",textContent:lastHeard?T("Escuché: «","Heard: “")+lastHeard+T("»","”"):""}),note(T("Comandos: hora, fecha, cuentas y abrir cualquier modo. Di «Alianza» o «Alliance» para activarme.","Commands: time, date, sums, and opening any mode. Say “Alianza” or “Alliance” to activate me.")));
+  v.append(avatar(),h("div",{id:"log","aria-live":"polite"}),row(inp,mic,BI("send",send,"pri"),BI("close",()=>{log=[];paintLog()})),h("button",{id:"act",type:"button",className:"pri",hidden:!action,textContent:action?action.label:"",onclick:()=>{if(action)location.href=action.url}}),h("p",{id:"heard",className:"note",textContent:lastHeard?T("Escuché: «","Heard: “")+lastHeard+T("»","”"):""}),note(T("Comandos: hora, fecha, cuentas y abrir cualquier modo. Di «Alianza» o «Alliance» para activarme.","Commands: time, date, sums, and opening any mode. Say “Alianza” or “Alliance” to activate me.")));
   paintLog();
 };
 
