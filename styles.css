@@ -124,7 +124,7 @@ header button,#top button{min-width:44px;padding:6px 10px}
 @media (orientation:landscape) and (max-height:500px){#dock{height:64px}#dock::before{height:24px}#dockBtn{height:56px;margin-top:8px;width:90px}}
 /* carrusel 3D de aplicaciones */
 #car{position:relative;height:190px;perspective:700px;touch-action:pan-y;-webkit-user-select:none;user-select:none;overflow:hidden}
-#car .app{position:absolute;left:50%;top:28px;width:112px;height:132px;margin-left:-56px;justify-content:center;transition:transform .35s,opacity .35s;backface-visibility:hidden}
+#car .app{position:absolute;left:50%;top:28px;width:112px;height:132px;margin-left:-56px;justify-content:center;will-change:transform,opacity;backface-visibility:hidden}
 #car .app i{font-size:44px}
 #car .app.front{background:#79e9ff40;border-color:#fff}
 @media (orientation:landscape) and (max-height:500px){#ava{width:72px;height:72px}#view:has(#car) #ava{display:none}#car{height:140px}#car .app{top:6px;height:124px}}
