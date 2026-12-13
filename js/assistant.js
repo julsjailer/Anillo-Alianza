@@ -24,7 +24,7 @@ export function say(text){
 function paintLog(){const l=$("log");if(!l)return;l.textContent="";log.slice(-12).forEach(([me,t])=>l.append(h("div",{className:"bub"+(me?" me":""),textContent:t})));l.lastChild&&l.lastChild.scrollIntoView({block:"nearest"})}
 const INTENTS=[[/miracul[ií]zame|miraculize/,"perfect"],[/akuma|alerta|alert/,"alert"],[/llama|call|tel[eé]fono|phone/,"call"],[/mapa|map|navega|ll[eé]vame|gps|direcci/,"nav"],[/compra|shop|carrito|lista/,"shop"],[/paso|step/,"steps"],[/video|tele|\btv\b/,"video"],[/c[aá]mara|camera|foto|photo/,"camera"],[/medit|calm|respira|breath/,"meditate"],[/m[uú]sica|music|canci|song/,"music"],[/edit/,"editor"],[/calendario|calendar|agenda|cita/,"agenda"],[/ajuste|setting|anillo|ring/,"settings"]];
 /* palabra de activación: tolera cómo la oye el reconocedor ("Alliance" suele salir como aliens, alians, aliance…) */
-export const WAKE=/\b(alianza|alianzas|aliansa|alliance|aliance|alience|allians?|alians?|aliens?|alianc[ea]s?|allianz|aliança)\b/gi;
+export const WAKE=/\b(alianza|alianzas|aliansa|alliance|aliance|alience|allians?|alians?|aliens?|alianc[ea]s?|allianz|aliança|a\s?l{1,2}[aeo]\s?[iyj]{1,2}\s?[aeo]?n(?:[csz]e?s?|es?))\b/gi;
 /* ===== contactos por voz: mensajes de WhatsApp y llamadas ===== */
 let pendingCall=null;
 const flat=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -83,10 +83,13 @@ VIEWS.assistant=v=>{
   let rec;
   const mic=SR?BI("mic",()=>{if(rec)rec.abort();rec=new SR();rec.lang=T("es-ES","en-US");rec.onresult=e=>command(e.results[0][0].transcript);rec.onerror=()=>toast(T("No pude usar el micrófono","Microphone unavailable"));rec.start();toast(T("Escuchando…","Listening…"))}):null;
   onLeave(()=>{rec&&rec.abort();window.speechSynthesis&&speechSynthesis.cancel()});
-  v.append(avatar(),h("div",{id:"log","aria-live":"polite"}),row(inp,mic,BI("send",send,"pri"),BI("close",()=>{log=[];paintLog()})),note(T("Comandos: hora, fecha, cuentas y abrir cualquier modo. Di «Alianza» o «Alliance» para activarme.","Commands: time, date, sums, and opening any mode. Say “Alianza” or “Alliance” to activate me.")));
+  v.append(avatar(),h("div",{id:"log","aria-live":"polite"}),row(inp,mic,BI("send",send,"pri"),BI("close",()=>{log=[];paintLog()})),h("p",{id:"heard",className:"note",textContent:lastHeard?T("Escuché: «","Heard: “")+lastHeard+T("»","”"):""}),note(T("Comandos: hora, fecha, cuentas y abrir cualquier modo. Di «Alianza» o «Alliance» para activarme.","Commands: time, date, sums, and opening any mode. Say “Alianza” or “Alliance” to activate me.")));
   paintLog();
 };
 
+/* última frase que oyó el micrófono de la barra: ayuda a ver cómo transcribe tu pronunciación */
+let lastHeard="";
+function heard(s){lastHeard=s.slice(0,80);const e=$("heard");if(e)e.textContent=T("Escuché: «","Heard: “")+lastHeard+T("»","”")}
 /* ===== Activación por voz desde el botón principal ===== */
 let wake=null,wakeActive=false,wakeTimer=0,wakeFailures=0;
 export function setWake(on){
@@ -139,11 +142,13 @@ export function setWake(on){
     r.lang=T("es-ES","en-US");
     r.continuous=true;
     r.interimResults=false;
-    r.maxAlternatives=4;
+    r.maxAlternatives=8;
+    try{if(window.SpeechRecognitionPhrase&&"phrases"in r)r.phrases=["Alianza","Alliance","Alayans"].map(x=>new SpeechRecognitionPhrase(x,5))}catch(e){}
 
     r.onresult=e=>{
       if(!wakeActive||wake!==r)return;
       const result=e.results&&e.results[e.results.length-1];
+      heard((result&&result[0]&&result[0].transcript)||"");
       let transcript="";
       for(let i=0;result&&i<result.length;i++){const t=result[i].transcript||"";WAKE.lastIndex=0;if(WAKE.test(t)){transcript=t;break}}
       if(!transcript)return;
