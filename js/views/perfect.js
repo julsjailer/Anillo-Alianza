@@ -3,6 +3,7 @@ import {playTono} from "../tono.js";
 import {MODELS, OUTFITS, PHOTOS, avatar} from "../avatar.js";
 import {VIEWS, go} from "../router.js";
 import {DEF, S, T, save, setState} from "../state.js";
+import {cropPhoto} from "../crop.js";
 import {applyTheme} from "../theme.js";
 import {VERSION} from "../version.js";
 import {$, B, beep, chime, download, filePick, h, more, note, rail, row, toast, tone} from "../ui.js";
@@ -17,7 +18,7 @@ function miraculize(){
 VIEWS.perfect=v=>{
   v.append(avatar());
   const pick=(items,sel,fn)=>rail(...items.map((l,i)=>{const b=B(l,()=>{fn(i);S.ava.img="";save();go("perfect")});b.setAttribute("aria-pressed",i===sel);return b}));
-  v.append(pick(MODELS,S.ava.m,i=>S.ava.m=i),...(PHOTOS[S.ava.m]?[]:[pick(OUTFITS.map(o=>T(...o)),S.ava.o,i=>S.ava.o=i)]),row(h("label",{},T("Color ","Colour "),h("input",{type:"color",value:S.ava.c,onchange:e=>{S.ava.c=e.target.value;S.ava.img="";save();go("perfect")}}))),
+  v.append(pick(MODELS,S.ava.m,i=>S.ava.m=i),...(PHOTOS[S.ava.m]?[]:[pick(OUTFITS.map(o=>T(...o)),S.ava.o,i=>S.ava.o=i)]),row(h("label",{},T("Color ","Colour "),h("input",{type:"color",value:S.ava.c,onchange:e=>{S.ava.c=e.target.value;S.ava.img="";save();go("perfect")}})),filePick(T("Foto de mi galería","Photo from my gallery"),"image/*",f=>cropPhoto(f,d=>{S.ava.img=d;save();go("perfect")})),...(S.ava.img?[B(T("Quitar foto","Remove photo"),()=>{S.ava.img="";save();go("perfect")})]:[])),
     h("b",{textContent:T("Elige un poder","Pick a power")}),
     rail(...POW.map((p,i)=>{const b=h("button",{type:"button",className:"sw",title:T(p[0],p[1]),"aria-label":T(p[0],p[1]),"aria-pressed":i===power||(power<0&&S.theme===p[2]),onclick:()=>{beep();power=i;S.theme=p[2];save();applyTheme(S.theme);[...b.parentNode.children].forEach(x=>x.setAttribute("aria-pressed",x===b))}});b.style.setProperty("--c",p[2]);return b})),
     B(T("¡Alianza, Miraculízame!","Alliance, Miraculize me!"),()=>power<0?toast(T("Elige un poder primero","Pick a power first")):miraculize(),"pri"),

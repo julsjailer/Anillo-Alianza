@@ -25,10 +25,42 @@ function paintLog(){const l=$("log");if(!l)return;l.textContent="";log.slice(-12
 const INTENTS=[[/miracul[ií]zame|miraculize/,"perfect"],[/akuma|alerta|alert/,"alert"],[/llama|call|tel[eé]fono|phone/,"call"],[/mapa|map|navega|ll[eé]vame|gps|direcci/,"nav"],[/compra|shop|carrito|lista/,"shop"],[/paso|step/,"steps"],[/video|tele|\btv\b/,"video"],[/c[aá]mara|camera|foto|photo/,"camera"],[/medit|calm|respira|breath/,"meditate"],[/m[uú]sica|music|canci|song/,"music"],[/edit/,"editor"],[/calendario|calendar|agenda|cita/,"agenda"],[/ajuste|setting|anillo|ring/,"settings"]];
 /* palabra de activación: tolera cómo la oye el reconocedor ("Alliance" suele salir como aliens, alians, aliance…) */
 export const WAKE=/\b(alianza|alianzas|aliansa|alliance|aliance|alience|allians?|alians?|aliens?|alianc[ea]s?|allianz|aliança)\b/gi;
+/* ===== contactos por voz: mensajes de WhatsApp y llamadas ===== */
+let pendingCall=null;
+const flat=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const goTo=url=>setTimeout(()=>{location.href=url},1100);
+const waUrl=(tel,msg)=>"https://wa.me/"+tel+(msg?"?text="+encodeURIComponent(msg):"");
+function findContact(rest){
+  const R=flat(rest);let best=null;
+  S.contacts.forEach(k=>{const full=flat(k.n),first=full.split(/\s+/)[0];
+    [full,first].forEach(al=>{if(al&&R.startsWith(al)&&!/[a-z0-9]/.test(R.charAt(al.length)||" ")&&(!best||al.length>best.len))best={k,len:al.length}})});
+  return best&&{k:best.k,rest:rest.slice(best.len)};
+}
+const SEND=/^\s*(?:por favor\s+)?(?:escr[ií]be(?:le)?|m[aá]nda(?:le)?|env[ií]a(?:le)?|d[ií]le|send|text|message|whatsapp)\s+(?:(?:un\s+)?(?:mensaje|whatsapp|message)\s+)?(?:a\s+|to\s+)?(.+)$/i;
+const CALL=/^\s*(?:por favor\s+)?(?:llama|llamar|ll[aá]male|call)\s+(?:a\s+|to\s+)?(.+)$/i;
+const WAY_WA=/whats/,WAY_N=/\b(normal|com[uú]n|tel[eé]fono|regular|phone|celular)\b/;
+function callWA(k){say(T("Abriendo WhatsApp con ","Opening WhatsApp with ")+k.n+T(". Toca el teléfono del chat para llamar.",". Tap the phone icon in the chat to call."));goTo(waUrl(k.tel))}
+function callN(k){say(T("Llamando a ","Calling ")+k.n+".");goTo("tel:+"+k.tel)}
+function contactCommand(text,c){
+  const raw=text.replace(WAKE," ").replace(/\s+/g," ").trim();
+  if(pendingCall){const k=pendingCall;pendingCall=null;if(WAY_WA.test(c)){callWA(k);return true}if(WAY_N.test(c)){callN(k);return true}}
+  let m=SEND.exec(raw);
+  if(m){const f=findContact(m[1]);
+    if(f){const msg=f.rest.replace(/^[\s:,.\-]+/,"").replace(/^(?:que|diciendo|saying|that)\s+/i,"").trim();
+      say(T("Abriendo el chat con ","Opening the chat with ")+f.k.n+T(msg?". Solo falta enviar.":". Escribe tu mensaje.",msg?". Just hit send.":". Type your message."));goTo(waUrl(f.k.tel,msg));return true}
+    say(T("No encontré ese contacto. Añádelo en Llamada.","I couldn't find that contact. Add it in Call."));return true}
+  m=CALL.exec(raw);
+  if(m){let nm=m[1],way=WAY_WA.test(flat(nm))?"wa":WAY_N.test(flat(nm))?"n":"";
+    nm=nm.replace(/\b(?:por|v[ií]a|con|by|via|on|en|de|normal)?\s*(?:whatsapp|normal|com[uú]n|tel[eé]fono|regular|phone|celular)\b/gi," ").trim();
+    const f=findContact(nm);
+    if(f){if(way==="wa")callWA(f.k);else if(way==="n")callN(f.k);else{pendingCall=f.k;say(T("¿Llamada normal o por WhatsApp a ","Normal call or WhatsApp call to ")+f.k.n+T("? Di «Alianza, normal» o «Alianza, WhatsApp».","? Say “Alliance, normal” or “Alliance, WhatsApp”."))}return true}}
+  return false;
+}
 export function command(text){
   text=text.trim();if(!text)return;log.push([1,text]);paintLog();
   const q=text.toLowerCase();
   const c=q.replace(WAKE," ").replace(/por favor|please|[,¿?¡!]/g," ").replace(/^[\s,]+|[\s,.]+$/g,"");
+  if(contactCommand(text,c))return;
   const math=c.replace(/cu[aá]nto es|calcula|what is|what's|calculate/g,"").replace(/\bpor\b|\btimes\b/g,"*").replace(/\bm[aá]s\b|\bplus\b/g,"+").replace(/\bmenos\b|\bminus\b/g,"-").replace(/\bentre\b|dividido|divided by/g,"/").trim();
   if(/\d/.test(math)&&/^[\d\s.,()+\-*/^x×÷]+$/.test(math)){try{return say(T("El resultado es ","The result is ")+calc(math))}catch(e){return say(T("No pude resolver esa operación.","I couldn't solve that."))}}
   if(/hora|time/.test(c))return say(new Date().toLocaleTimeString(T("es","en"),{hour:"2-digit",minute:"2-digit"}));
@@ -40,9 +72,6 @@ export function command(text){
   if(/dorado|gold/.test(c)||/plateado|silver/.test(c)){S.gold=/dorado|gold/.test(c);save();document.body.classList.toggle("gold",S.gold);return say(T("Hecho.","Done."))}
   if(/\b(inicio|home|men[uú])\b/.test(c)){say(T("Enseguida.","Right away."));return void setTimeout(()=>go("home"),600)}
   if(/apaga|apagar|power off|shut/.test(c)){say(T("Hasta luego.","Goodbye."));return void setTimeout(powerOff,1200)}
-  const lm=/^(?:llama|llamar|call)\s+(?:a\s+|to\s+)?(.+)$/.exec(c);
-  if(lm){const nm=lm[1].trim(),k=S.contacts.find(x=>x.n.toLowerCase()===nm)||S.contacts.find(x=>x.n.toLowerCase().includes(nm));
-    if(k){say(T("Llamando a ","Calling ")+k.n+".");return void setTimeout(()=>{location.href="tel:+"+k.tel},900)}}
   const hit=INTENTS.find(x=>x[0].test(c));
   if(hit){say(T("Enseguida.","Right away."));setTimeout(()=>{if(cur==="assistant")go(hit[1])},700);return}
   say(T("Aún no sé responder eso. Prueba: la hora, una cuenta, «temporizador 5 minutos» o «abre la cámara».","I can't answer that yet. Try the time, a sum, “timer 5 minutes” or “open the camera”."));

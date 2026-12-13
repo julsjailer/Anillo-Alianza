@@ -1,7 +1,7 @@
 "use strict";
 import {VIEWS, go} from "../router.js";
 import {S, T, save} from "../state.js";
-import {$, B, BI, h, icon, more, note, row, toast, tone, wa} from "../ui.js";
+import {$, B, BI, beep, h, icon, more, note, row, toast, tone, wa} from "../ui.js";
 import {day} from "./sensors.js";
 /* --- Alerta akuma (simulación) --- */
 let akumaT=0;
@@ -22,9 +22,17 @@ VIEWS.alert=v=>{v.append(h("div",{className:"big",innerHTML:icon("alert")}),h("p
 /* --- Llamada --- */
 VIEWS.call=v=>{
   const q=h("input",{type:"text",placeholder:T("Buscar contacto","Search contact")}),list=h("div",{className:"list"});
+  let openI=-1;
+  const dictate=inp=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast(T("Este navegador no dicta por voz","This browser can't dictate"));
+    const r=new SR();r.lang=T("es-ES","en-US");r.onresult=e=>{inp.value=e.results[0][0].transcript.slice(0,500)};r.onerror=()=>toast(T("No pude escuchar","Couldn't listen"));r.start();toast(T("Habla ahora…","Speak now…"))};
   const paint=()=>{list.textContent="";const t=q.value.trim().toLowerCase();
-    S.contacts.forEach((c,i)=>{if(t&&!c.n.toLowerCase().includes(t))return;
-      list.append(h("div",{className:"item"},h("span",{textContent:c.n}),BI("chat",()=>wa(c.tel)),BI("phone",()=>{location.href="tel:+"+c.tel}),BI("close",()=>{if(confirm(T("¿Borrar a ","Delete ")+c.n+"?")){S.contacts.splice(i,1);save();paint()}})))});
+    S.contacts.forEach((c,i)=>{if(t&&!c.n.toLowerCase().includes(t))return;const on=openI===i;
+      list.append(h("div",{className:"item"},h("button",{type:"button",className:"cname","aria-expanded":on,textContent:c.n,onclick:()=>{beep();openI=on?-1:i;paint()}}),BI("close",()=>{if(confirm(T("¿Borrar a ","Delete ")+c.n+"?")){S.contacts.splice(i,1);save();openI=-1;paint()}})));
+      if(on){const msg=h("input",{type:"text",maxLength:500,placeholder:T("Mensaje para ","Message for ")+c.n});
+        list.append(h("div",{className:"cact"},
+          B(T("Llamada normal","Normal call"),()=>{location.href="tel:+"+c.tel}),
+          B(T("Llamada por WhatsApp","WhatsApp call"),()=>{toast(T("Se abre el chat: toca el teléfono de WhatsApp","Chat opens: tap WhatsApp's phone icon"));wa(c.tel)}),
+          row(msg,BI("mic",()=>dictate(msg)),BI("send",()=>{wa(c.tel,msg.value.trim())},"pri"))))}});
     if(!list.children.length)list.append(note(T("No hay contactos que coincidan.","No matching contacts.")))};
   q.oninput=paint;
   const n=h("input",{type:"text",placeholder:T("Nombre","Name"),maxLength:20}),t=h("input",{type:"tel",placeholder:"+58 412 1234567",maxLength:22});

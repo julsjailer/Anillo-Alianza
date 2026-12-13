@@ -62,7 +62,7 @@ body.gold .ring{--metal:#ffe39a;--metal2:#a8791f}
 .app i{font-style:normal;font-size:28px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>input[type=text],.row>input[type=tel]{flex:1}
-.item{display:flex;gap:8px;align-items:center;background:var(--bg)99;border-radius:12px;padding:6px 8px}
+.item{display:flex;gap:8px;align-items:center;background:color-mix(in srgb,var(--bg) 60%,transparent);border-radius:12px;padding:6px 8px}
 .item span{flex:1;min-width:0;overflow-wrap:anywhere}
 .done span{text-decoration:line-through;opacity:.5}
 .note{font-size:13px;opacity:.7}
@@ -96,7 +96,7 @@ input[type=range]{width:100%}
 @keyframes wave{from{transform:scale(.2);opacity:1}to{transform:scale(5);opacity:0}}
 @keyframes fx{0%{opacity:0}15%,75%{opacity:1}100%{opacity:0}}
 .mir{box-shadow:0 0 30px var(--mc),inset 0 0 40px var(--mc)!important;border-color:var(--mc)!important}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:90%;background:var(--bg)f2;border:1px solid var(--a);border-radius:12px;padding:10px 16px;z-index:11;text-align:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:90%;background:color-mix(in srgb,var(--bg) 95%,transparent);border:1px solid var(--a);border-radius:12px;padding:10px 16px;z-index:11;text-align:center}
 @media (orientation:landscape) and (max-height:500px){header{padding:4px 0}#boot{flex-direction:row}#ringBtn{width:200px}}
 
 /* ===== 3D holográfico ===== */
@@ -160,3 +160,12 @@ button:has(>.ic){display:inline-flex;align-items:center;justify-content:center;g
 .plist .item{display:grid;grid-template-columns:1fr auto;gap:6px}
 .plist .tr{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:0}
 .plist .now .tr{border-color:var(--a)}
+/* recorte de foto y acciones de contacto */
+#crop{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,var(--bg) 94%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}
+.cropstage{position:relative;touch-action:none;overflow:hidden;border:1px solid var(--a);cursor:grab}
+.cropc{display:block}
+.cropmask{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.58);outline:2px solid var(--a);pointer-events:none}
+#crop input[type=range]{max-width:300px}
+.cname{flex:1;text-align:left;text-transform:none;letter-spacing:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cact{display:flex;flex-direction:column;gap:8px;padding:0 6px 10px}
+.cact .row>input{flex:1;min-width:0}
